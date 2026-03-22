@@ -1,0 +1,25 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-mocker
+spec:
+  replicas: {{ .Values.mocker.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-mocker
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-mocker
+    spec:
+      containers:
+        - name: mocker
+          image: "{{ .Values.mocker.image.repository }}:{{ .Values.mocker.image.tag }}"
+          imagePullPolicy: {{ .Values.mocker.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.mocker.service.port }}
+          env:
+            - name: Controller__ServerName
+              value: {{ .Values.mocker.controller.serverName | quote }}
+            - name: Controller__Redis__Host
+              value: "{{ .Release.Name }}-redis:{{ .Values.redis.service.port }}"

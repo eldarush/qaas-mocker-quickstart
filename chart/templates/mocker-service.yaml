@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-mocker
+spec:
+  type: {{ .Values.mocker.service.type }}
+  selector:
+    app: {{ .Release.Name }}-mocker
+  ports:
+    - name: http
+      port: {{ .Values.mocker.service.port }}
+      targetPort: {{ .Values.mocker.service.port }}
+      protocol: TCP

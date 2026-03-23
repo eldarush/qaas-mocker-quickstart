@@ -1,5 +1,5 @@
 DataSources:
-  - Name: FromFileSystemServerData
+  - Name: ServerData
     Generator: FromFileSystem
     GeneratorConfiguration:
       DataArrangeOrder: AsciiAsc
@@ -9,14 +9,15 @@ DataSources:
 Stubs:
   - Name: ServerDataStub
     Processor: ServerDataProcessor
-    DataSourceNames: [FromFileSystemServerData]
+    DataSourceNames: [ServerData]
 
 Servers:
   - Http:
-      Port: 80
+      Port: 8080
+      IsLocalhost: true
       Endpoints:
-        - Path: /data/
+        - Path: /data
           Actions:
-            - Name: DataFromFileSystemAction
+            - Name: GetServerData
               Method: Get
               TransactionStubName: ServerDataStub

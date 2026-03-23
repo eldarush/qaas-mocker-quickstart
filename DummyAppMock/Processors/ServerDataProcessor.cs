@@ -11,7 +11,7 @@ public sealed class ServerDataProcessor : BaseTransactionProcessor<NoConfigurati
     public override Data<object> Process(IImmutableList<DataSource> dataSourceList, Data<object> requestData)
     {
         var response = dataSourceList
-            .Single(dataSource => dataSource.Name == "FromFileSystemServerData")
+            .Single(dataSource => dataSource.Name == "ServerData")
             .Retrieve()
             .FirstOrDefault();
 
@@ -23,7 +23,7 @@ public sealed class ServerDataProcessor : BaseTransactionProcessor<NoConfigurati
                 Http = new Http
                 {
                     StatusCode = 200,
-                    Headers = new Dictionary<string, string>
+                    ResponseHeaders = new Dictionary<string, string>
                     {
                         ["Content-Type"] = "application/json"
                     }

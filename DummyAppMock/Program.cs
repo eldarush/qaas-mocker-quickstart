@@ -9,50 +9,46 @@ using QaaS.Mocker.Stubs.ConfigurationObjects;
 
 Directory.SetCurrentDirectory(AppContext.BaseDirectory);
 
-var dataSource = new DataSourceBuilder()
-    .Named("FromFileSystemServerData")
-    .HookNamed(nameof(FromFileSystem))
-    .Configure(new FromFileSystemConfig
-    {
-        DataArrangeOrder = DataArrangeOrder.AsciiAsc,
-        FileSystem = new FileSystemConfig
+var executionBuilder = new ExecutionBuilder()
+    .CreateDataSource(new DataSourceBuilder()
+        .Named("ServerData")
+        .HookNamed(nameof(FromFileSystem))
+        .Configure(new FromFileSystemConfig
         {
-            Path = "ServerData"
-        }
-    });
-
-var stub = new TransactionStubBuilder()
-    .Named("ServerDataStub")
-    .HookNamed(nameof(ServerDataProcessor))
-    .AddDataSourceName("FromFileSystemServerData");
-
-var server = new ServerConfig
-{
-    Http = new HttpServerConfig
-    {
-        Port = 80,
-        Endpoints =
-        [
-            new HttpEndpointConfig
+            DataArrangeOrder = DataArrangeOrder.AsciiAsc,
+            FileSystem = new FileSystemConfig
             {
-                Path = "/data/",
-                Actions =
+                Path = "ServerData"
+            }
+        }))
+    .CreateStub(new TransactionStubBuilder()
+        .Named("ServerDataStub")
+        .HookNamed(nameof(ServerDataProcessor))
+        .AddDataSourceName("ServerData"))
+    .ReplaceServers(
+        new ServerConfig
+        {
+            Http = new HttpServerConfig
+            {
+                Port = 8080,
+                IsLocalhost = true,
+                Endpoints =
                 [
-                    new HttpEndpointActionConfig
+                    new HttpEndpointConfig
                     {
-                        Name = "DataFromFileSystemAction",
-                        Method = HttpMethod.Get,
-                        TransactionStubName = "ServerDataStub"
+                        Path = "/data",
+                        Actions =
+                        [
+                            new HttpEndpointActionConfig
+                            {
+                                Name = "GetServerData",
+                                Method = QaaS.Mocker.Servers.ConfigurationObjects.HttpServerConfigs.HttpMethod.Get,
+                                TransactionStubName = "ServerDataStub"
+                            }
+                        ]
                     }
                 ]
             }
-        ]
-    }
-};
+        });
 
-new MockerRunner(
-    new ExecutionBuilder()
-        .CreateDataSource(dataSource)
-        .CreateStub(stub)
-        .CreateServer(server))
-    .Run();
+new MockerRunner(executionBuilder).Run();

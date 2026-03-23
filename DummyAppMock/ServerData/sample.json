@@ -1,4 +1,4 @@
 {
-  "message": "dummy-app-mock",
-  "mode": "code"
+  "message": "hello from DummyAppMock",
+  "source": "code_configuration"
 }
